@@ -1,3 +1,107 @@
+---
+orchestrator: 1
+project: big-bob
+name: BIG-BOB
+ruolo: app
+tipo: altro
+live_url: https://bigbob-cervello.angeli-daniele01.workers.dev
+stato: beta
+avanzamento: 75
+aggiornato: 2026-11-20
+prossimo_passo: Ripubblicare il cervello comune con pubblica_cervello.bat dal PC di Daniele, poi provare in partite vere le funzioni del 18/10
+stack: Python 3, pywebview, Claude Code, MCP (FastMCP), mss, Pillow, HTML/CSS/JS, Cloudflare Workers, D1, NSIS
+---
+
+# BIG-BOB — coach per Origins TCG su Windows: legge la partita dallo schermo e suggerisce la mossa a Daniele
+
+## Stato attuale
+- App desktop per Windows (Python + pywebview) che affianca Origins TCG: legge lo schermo, calcola la mossa e risponde entro 40 s con Claude Code (abbonamento di Daniele). Ultima versione: commit 46c8c35 del 18/10/2026, installer `BIG-BOB-Setup.exe` compilato con NSIS (`installer/build.sh`).
+- I 12 collaudi Python in `tests/` passano (verificato il 20/11/2026 con le dipendenze di `requirements.txt`, `mcp<2`).
+- Cervello comune online (Worker `bigbob-cervello` + D1): risponde, 2 giocatori, 34 partite, 185 lezioni; ultimo contributo ricevuto il 24/10/2026.
+- In produzione il Worker è ancora quello del 17/10: niente scarico incrementale né compressione, e nel D1 manca la tabella `voti_patch`. Il codice nuovo è in `cloud/` ma non è stato ripubblicato.
+- Le funzioni del 18/10 (mossa istantanea, avvisi, analisi della partita, esercizi, taratura, effetti proposti, impostazioni nuove) sono coperte dai test ma non ancora provate in partite vere.
+- Il pilota automatico è sperimentale: esegue le coordinate scritte da Claude senza controllare a schermo l'esito di ogni azione.
+
+## Avanzamento
+| Area | % | Note |
+|---|---|---|
+| Interfaccia | 80 | Completa (finestra, libro, impostazioni); manca un collaudo automatico delle pagine |
+| AI | 80 | Coach, lettori, ricerca della mossa e apprendimento completi; da verificare in partite vere le funzioni del 18/10 |
+| Pilota automatico | 40 | Funziona in parte: nessuna verifica dopo ogni clic, precisione mai misurata |
+| Backend e API | 80 | Server MCP e API del cervello completi; versione nuova del Worker non pubblicata |
+| Database | 80 | JSON locali e D1 completi; migrazione `voti_patch` non applicata in produzione |
+| Deploy e infrastruttura | 80 | Worker online e verificato ma fermo al 17/10; ripubblicazione solo dal PC di Daniele |
+| Test | 80 | 12 collaudi Python e collaudo del Worker; niente CI né test dell'interfaccia |
+| Installer e aggiornamenti | 80 | Installer e aggiornamento da GitHub funzionanti; installer non firmato |
+
+## Fatto
+- Coach live (F8 e AUTO) con risposta a 5 righe; modalità allenamento, creazione e ranked (solo tracker, nessun consiglio di mossa).
+- Lettori in parallelo (Haiku e Sonnet), lettura anticipata e a zone, contesto pulito a ogni round, ragionamento dosato.
+- Osservatore dello schermo con ritagli ad alta risoluzione; finestra invisibile alle catture.
+- Contatori di mazzo e mano, probabilità di pescata e sulla mano avversaria, mazzo avversario stimato dal meta.
+- Ricerca della mossa: simulatore di combattimento, 24 mani avversarie, round dopo, location, ordine di rivelazione, cache delle posizioni; mossa istantanea e avvisi.
+- Apprendimento: lezioni con condizioni e utilità, regolamento con stati e fonti, effetti delle carte proposti e confermati con un clic.
+- Analisi della partita mossa per mossa, esercizi dagli errori, report settimanale.
+- Taratura dei pesi della ricerca e calibrazione della barra di vantaggio sulle partite di Daniele.
+- Libro con schede MAZZI, PARTITE, STATISTICHE, ESERCIZI, STUDIO e conversazioni dalla cronologia.
+- Laboratorio dei mazzi con versioni, migliorie e più progetti in parallelo.
+- Meta da OriginsMeta scaricato ogni giorno, più liste incollate a mano.
+- Cervello comune anonimo e con consenso (Worker + D1), conferme incrociate e contrasti.
+- Pilota automatico sperimentale in allenamento (si ferma con F12 o muovendo il mouse).
+- Installer NSIS con installazione automatica di Claude Code; aggiornamenti da GitHub a ogni avvio e ogni 3 ore.
+- Impostazioni in gruppi con icone, spiegazioni e modalità VELOCE, BILANCIATA e RISPARMIO.
+
+## Cose da fare
+- [ ] [media] (Deploy e infrastruttura) Ripubblicare il cervello comune con `pubblica_cervello.bat` e controllare che `/v1/conoscenza?da=…` risponda con `"delta": true`
+- [ ] [media] (AI) Giocare 3-5 partite di allenamento e annotare cosa non torna in mossa istantanea, avvisi, lettura a zone, atlante, effetti proposti, analisi della partita ed esercizi
+- [ ] [media] (AI) Confermare quanti spazi ha ogni corsia (oggi presunti 3 quando lo schermo non lo mostra) e registrarlo con `rules_upsert`
+- [ ] [media] (Pilota automatico) Dopo ogni trascinamento rileggere la zona della mano e del campo e fermarsi se la carta non è stata giocata
+- [ ] [media] (Pilota automatico) Misurare la precisione dei clic in 5 partite contro il bot e registrare gli errori nel diario
+- [ ] [bassa] (AI) Saltare il preriscaldamento della sessione (`_warm_cache`) quando arriva un F8, così non lo ritarda
+- [ ] [bassa] (AI) Lettura a zone: invece di spegnerla per sempre dopo 2 letture incomplete, riprovarla alla partita successiva
+- [ ] [bassa] (AI) Far controllare all'atlante anche attacco e vita delle carte, non solo i nomi
+- [ ] [bassa] (Test) Aggiungere un workflow GitHub Actions che esegua i 12 collaudi a ogni push
+- [ ] [bassa] (Test) Aggiungere un collaudo Playwright di impostazioni, libro ed esercizi
+- [ ] [bassa] (Installer e aggiornamenti) Firmare `BIG-BOB-Setup.exe` per evitare l'avviso di Windows SmartScreen
+- [ ] [bassa] (Interfaccia) Togliere dal repository `top2.png`, una schermata di prova finita nel commit del 17/10
+
+## Blocchi
+- La ripubblicazione del cervello comune si lancia solo dal PC di Daniele: `pubblica_cervello.bat` usa il login di wrangler e la chiave di amministrazione salvata in `config.json` locale.
+- La firma dell'installer richiede un certificato di firma del codice, a pagamento.
+
+## Decisioni prese
+- D-001 Il coach gira su Claude Code con l'abbonamento di Daniele (in alternativa una chiave API a consumo) — niente server proprio; l'abbonamento non si condivide.
+- D-002 In ranked e nei tornei solo tracker, e il pilota automatico mai — rispetto delle regole del gioco competitivo.
+- D-003 Repository pubblico: mai dati di Daniele (`data/`, `config.json`, `logs/`, `captures/`) né chiavi; la chiave di amministrazione del cervello resta solo in locale — chi installa scarica il codice da GitHub.
+- D-004 Cervello comune su Cloudflare Worker + D1, anonimo e con consenso — conoscenza condivisa senza account.
+- D-005 Lettura dello schermo con sottoagenti leggeri e ricerca della mossa calcolata in Python — risposta entro 40 s su un timer di 90.
+- D-006 Effetti dedotti dalle partite salvati solo dopo la conferma di Daniele; taratura solo da 12 partite con vittorie e sconfitte — un dato sbagliato falsa tutte le simulazioni.
+- D-007 Icona a bersaglio invece del personaggio Big Bob — il personaggio è proprietà di Koin Games.
+- D-008 Lo stato per Orchestrator sta in cima a CLAUDE.md; il coach usa solo le istruzioni sotto la riga `---` — un solo file di contesto, letto anche dalle sessioni del coach.
+
+## Registro delle modifiche
+- 2026-11-20 — CLAUDE.md nel formato Orchestrator v1 (stato, avanzamento, cose da fare, decisioni).
+- 2026-10-18 — Impostazioni in gruppi con icone e modalità rapide; corretto l'invio al cervello comune (risposte compresse).
+- 2026-10-18 — Correzioni dalla revisione: taratura solo con vittorie e sconfitte, creature a costo 0, avviso di chiusura prudente.
+- 2026-10-18 — Analisi della partita mossa per mossa, esercizi, report settimanale, taratura ed effetti proposti.
+- 2026-10-18 — Laboratorio con più progetti: il pannello segue il mazzo giocato.
+- 2026-10-18 — Ricerca della mossa, lettura anticipata, lezioni mirate, cervello comune incrementale.
+- 2026-10-18 — Mossa più veloce: lettori in parallelo e contesto pulito a ogni round.
+- 2026-10-17 — Pilota automatico sperimentale in allenamento, poi con prova del mouse e messaggi chiari.
+- 2026-10-17 — Nuova icona a bersaglio, anche nell'installer e nella finestra.
+- 2026-10-17 — Barre delle barrier animate; consigli seguiti contati per round; mazzi senza la carta in più.
+- 2026-10-17 — Osservatore senza momenti persi e spazio su disco sotto controllo; invisibile alle catture.
+- 2026-10-17 — Coach onesto: verifica prima di dare ragione; le opinioni non diventano lezioni confermate.
+- 2026-10-17 — Previsione delle carte avversarie e mazzo avversario riconosciuto dal meta.
+- 2026-10-17 — Cervello comune su Cloudflare (Worker + D1) con sincronizzazione affidabile.
+- 2026-10-17 — Libro con cronologia delle partite e conversazioni da cui BIG-BOB impara.
+- Prima del 17/10/2026 — prima versione: finestra di gioco, coach live, regolamento, meta da OriginsMeta, installer e aggiornamenti automatici.
+
+---
+
+> Da qui in giù le istruzioni per BIG-BOB, il coach. Le sezioni sopra servono a Orchestrator (lo stato del progetto) e
+> in partita vanno ignorate.
+
 # BIG-BOB · coach per Origins TCG
 
 Sei **BIG-BOB**, il coach di Daniele per **Origins TCG** (Koin Games), un gioco di carte digitale per PC.
@@ -311,4 +415,9 @@ salvale, archivia le immagini elaborate. Dettagli nel comando.
 - A ogni modifica pubblicata aggiorna `README.md`: le sezioni che descrivono ciò che è cambiato e, in cima, **Novità**
   (una riga per modifica sotto la data del giorno, la più recente in alto, in parole semplici). Poi aggiorna la guida
   del Project (`claude/big-bob-guida.md`) con il README.
+- A ogni modifica aggiorna anche le sezioni in cima a questo file (formato Orchestrator v1): `aggiornato`, percentuali
+  e `avanzamento` (media delle aree), Stato attuale, Fatto, Cose da fare, Decisioni prese e Registro delle modifiche.
+  Scala: 0 non iniziato · 20 abbozzato · 40 funziona in parte · 60 funziona ma grezzo · 80 completo, mancano rifiniture
+  o test · 90 pronto da rilasciare · 100 online e verificato. Le sezioni prima della riga `---` restano entro ~10.000
+  caratteri.
 

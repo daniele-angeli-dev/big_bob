@@ -12,6 +12,10 @@ Max, oppure con una chiave API a consumo).
 ## Novità
 Le ultime modifiche, dalla più recente (BIG-BOB le mostra anche nella finestra dell'aggiornamento).
 
+**20/11/2026**
+- **Stato del progetto in cima a CLAUDE.md**: avanzamento per area, cose da fare, decisioni e registro delle
+  modifiche, nel formato letto da Orchestrator. Il coach in partita usa solo le istruzioni sotto, come prima.
+
 **18/10/2026**
 - **Impostazioni riordinate**: le voci sono divise in gruppi (In partita, Velocità della risposta, Apprendimento,
   Finestra e sistema, Cervello comune) con nomi brevi. Accanto a ogni voce ci sono delle icone (più veloce, più
