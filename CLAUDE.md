@@ -7,7 +7,7 @@ tipo: altro
 live_url: https://bigbob-cervello.angeli-daniele01.workers.dev
 stato: beta
 avanzamento: 75
-aggiornato: 2026-11-20
+aggiornato: 2026-12-07
 prossimo_passo: Ripubblicare il cervello comune con pubblica_cervello.bat dal PC di Daniele, poi provare in partite vere le funzioni del 18/10
 stack: Python 3, pywebview, Claude Code, MCP (FastMCP), mss, Pillow, HTML/CSS/JS, Cloudflare Workers, D1, NSIS
 ---
@@ -69,6 +69,14 @@ stack: Python 3, pywebview, Claude Code, MCP (FastMCP), mss, Pillow, HTML/CSS/JS
 - La ripubblicazione del cervello comune si lancia solo dal PC di Daniele: `pubblica_cervello.bat` usa il login di wrangler e la chiave di amministrazione salvata in `config.json` locale.
 - La firma dell'installer richiede un certificato di firma del codice, a pagamento.
 
+## Costi
+| Voce | Categoria | Importo | Ricorrenza | Data | Note |
+|---|---|---|---|---|---|
+| Sviluppo | tempo | 20 h | una tantum | 2026-10-16 | stima dai commit: dal primo all'ultimo commit di ogni giorno più mezz'ora |
+
+## Chiavi API
+- Nessuna chiave a pagamento
+
 ## Decisioni prese
 - D-001 Il coach gira su Claude Code con l'abbonamento di Daniele (in alternativa una chiave API a consumo) — niente server proprio; l'abbonamento non si condivide.
 - D-002 In ranked e nei tornei solo tracker, e il pilota automatico mai — rispetto delle regole del gioco competitivo.
@@ -80,6 +88,7 @@ stack: Python 3, pywebview, Claude Code, MCP (FastMCP), mss, Pillow, HTML/CSS/JS
 - D-008 Lo stato per Orchestrator sta in cima a CLAUDE.md; il coach usa solo le istruzioni sotto la riga `---` — un solo file di contesto, letto anche dalle sessioni del coach.
 
 ## Registro delle modifiche
+- 2026-12-07 — Sezioni «Costi» e «Chiavi API» per la pagina Costi di Orchestrator: domini dallo storico pagamenti di Cloudflare, ore stimate dai commit
 - 2026-11-20 — CLAUDE.md nel formato Orchestrator v1 (stato, avanzamento, cose da fare, decisioni).
 - 2026-10-18 — Impostazioni in gruppi con icone e modalità rapide; corretto l'invio al cervello comune (risposte compresse).
 - 2026-10-18 — Correzioni dalla revisione: taratura solo con vittorie e sconfitte, creature a costo 0, avviso di chiusura prudente.
